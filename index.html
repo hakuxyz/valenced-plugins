@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="dark" />
+		<title>Valenced Plugins</title>
+		<style>
+			:root {
+				color-scheme: dark;
+				--bg: #050505;
+				--card: #0d0d0d;
+				--line: #202020;
+				--fg: #f4f4f4;
+				--muted: #8a8a8a;
+				--mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				background: var(--bg);
+				color: var(--fg);
+				font:
+					14px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+				-webkit-font-smoothing: antialiased;
+			}
+			main {
+				max-width: 980px;
+				margin: 0 auto;
+				padding: 72px 24px 104px;
+			}
+			header {
+				margin-bottom: 40px;
+			}
+			h1 {
+				margin: 0;
+				font-size: clamp(30px, 5vw, 46px);
+				font-weight: 600;
+				letter-spacing: -0.045em;
+			}
+			.subtitle {
+				margin: 10px 0 0;
+				color: var(--muted);
+			}
+			.count {
+				margin-top: 24px;
+				color: #656565;
+				font: 11px/1 var(--mono);
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+			}
+			.grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+				gap: 12px;
+			}
+			.card {
+				padding: 20px;
+				border: 1px solid var(--line);
+				border-radius: 14px;
+				background: var(--card);
+				transition:
+					border-color 0.15s,
+					transform 0.15s;
+			}
+			.card:hover {
+				border-color: #383838;
+				transform: translateY(-2px);
+			}
+			.top {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+			}
+			.icon {
+				width: 34px;
+				height: 34px;
+				flex: none;
+				border-radius: 9px;
+				background: #171717;
+				object-fit: contain;
+			}
+			.name {
+				font-size: 16px;
+				font-weight: 600;
+				letter-spacing: -0.01em;
+			}
+			.version {
+				margin-left: auto;
+				color: var(--muted);
+				font: 12px/1 var(--mono);
+			}
+			.description {
+				min-height: 44px;
+				margin: 16px 0 0;
+				color: #bdbdbd;
+			}
+			.meta {
+				display: flex;
+				justify-content: space-between;
+				gap: 12px;
+				margin-top: 18px;
+				padding-top: 14px;
+				border-top: 1px solid var(--line);
+				color: #707070;
+				font: 11px/1.5 var(--mono);
+			}
+			.meta span {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			.error {
+				color: #ff7676;
+			}
+			@media (max-width: 600px) {
+				main {
+					padding: 48px 16px 72px;
+				}
+				.grid {
+					grid-template-columns: 1fr;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<header>
+				<h1 id="title">Valenced Plugins</h1>
+				<p class="subtitle" id="subtitle">Plugins by hakuxyz for Valenced.</p>
+				<div class="count" id="count">Loading…</div>
+			</header>
+			<div class="grid" id="grid"></div>
+		</main>
+		<script>
+			const escapeHtml = value =>
+				String(value ?? '').replace(
+					/[&<>"']/g,
+					char =>
+						({
+							'&': '&amp;',
+							'<': '&lt;',
+							'>': '&gt;',
+							'"': '&quot;',
+							"'": '&#39;',
+						})[char],
+				)
+
+			fetch('./index.json')
+				.then(response => {
+					if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
+					return response.json()
+				})
+				.then(data => {
+					document.title = data.name || document.title
+					document.getElementById('title').textContent = data.name || 'Valenced Plugins'
+					document.getElementById('subtitle').textContent = data.description || ''
+					const plugins = Object.entries(data.plugins || {}).sort((a, b) =>
+						(a[1].name || a[0]).localeCompare(b[1].name || b[0]),
+					)
+					document.getElementById('count').textContent = `${plugins.length} plugins`
+					document.getElementById('grid').innerHTML = plugins
+						.map(([id, plugin]) => {
+							const version =
+								plugin.channels?.latest || Object.keys(plugin.versions || {})[0] || '—'
+							const author = (plugin.author || '').split(' (')[0]
+							const icon =
+								plugin.icon && plugin.icon.startsWith('data:image/')
+									? `<img class="icon" src="${escapeHtml(plugin.icon)}" alt="" />`
+									: '<span class="icon"></span>'
+							return `<article class="card">
+								<div class="top">${icon}<div class="name">${escapeHtml(plugin.name || id)}</div><span class="version">v${escapeHtml(version)}</span></div>
+								<p class="description">${escapeHtml(plugin.description || '')}</p>
+								<div class="meta"><span>${escapeHtml(author)}</span><span>${escapeHtml(id)}</span></div>
+							</article>`
+						})
+						.join('')
+				})
+				.catch(error => {
+					document.getElementById('count').textContent = 'Could not load plugins'
+					document.getElementById('grid').innerHTML =
+						`<p class="error">${escapeHtml(error.message)}</p>`
+				})
+		</script>
+	</body>
+</html>

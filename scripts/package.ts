@@ -17,6 +17,7 @@ const FixedMtime = new Date('2000-01-01T00:00:00Z')
 
 rmSync(PagesDir, { recursive: true, force: true })
 mkdirSync(PagesDir, { recursive: true })
+cpSync('index.html', join(PagesDir, 'index.html'))
 
 let count = 0
 
