@@ -29,7 +29,7 @@
 			main {
 				max-width: 980px;
 				margin: 0 auto;
-				padding: 72px 24px 104px;
+				padding: 72px 24px 64px;
 			}
 			header {
 				margin-bottom: 40px;
@@ -57,6 +57,8 @@
 				gap: 12px;
 			}
 			.card {
+				display: flex;
+				flex-direction: column;
 				padding: 20px;
 				border: 1px solid var(--line);
 				border-radius: 14px;
@@ -112,15 +114,54 @@
 				text-overflow: ellipsis;
 				white-space: nowrap;
 			}
+			.actions {
+				display: flex;
+				gap: 8px;
+				margin-top: 14px;
+			}
+			.action {
+				flex: 1;
+				padding: 8px 10px;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				color: #c9c9c9;
+				font: 11px/1 var(--mono);
+				text-align: center;
+				text-decoration: none;
+				transition:
+					border-color 0.15s,
+					color 0.15s;
+			}
+			.action:hover {
+				border-color: #4a4a4a;
+				color: var(--fg);
+			}
+			footer {
+				max-width: 980px;
+				margin: 0 auto;
+				padding: 0 24px 64px;
+				color: #626262;
+				font: 11px/1.5 var(--mono);
+			}
+			footer a {
+				color: #9a9a9a;
+				text-decoration: none;
+			}
+			footer a:hover {
+				color: var(--fg);
+			}
 			.error {
 				color: #ff7676;
 			}
 			@media (max-width: 600px) {
 				main {
-					padding: 48px 16px 72px;
+					padding: 48px 16px 48px;
 				}
 				.grid {
 					grid-template-columns: 1fr;
+				}
+				footer {
+					padding: 0 16px 48px;
 				}
 			}
 		</style>
@@ -134,7 +175,13 @@
 			</header>
 			<div class="grid" id="grid"></div>
 		</main>
+		<footer>
+			<a href="https://github.com/hakuxyz/valenced-plugins">Repository</a>
+			<span> · </span>
+			<a href="https://valenced.app">valenced.app</a>
+		</footer>
 		<script>
+			const REPO = 'https://github.com/hakuxyz/valenced-plugins'
 			const escapeHtml = value =>
 				String(value ?? '').replace(
 					/[&<>"']/g,
@@ -147,13 +194,32 @@
 							"'": '&#39;',
 						})[char],
 				)
+			const svgUrl = svg => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 
-			fetch('./index.json')
-				.then(response => {
+			const ICONS = {
+				ListBulletsIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="14" r="2.5" fill="#f4f4f4" stroke="none"/><path d="M20 14h16"/><circle cx="12" cy="24" r="2.5" fill="#f4f4f4" stroke="none"/><path d="M20 24h16"/><circle cx="12" cy="34" r="2.5" fill="#f4f4f4" stroke="none"/><path d="M20 34h16"/></svg>`,
+				PaintPaletteIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6c-10 0-18 7-18 16s7 16 16 16c4 0 7-3 7-7 0-3-2-5-2-7 0-3 2-5 5-5h5c3 0 4-3 4-7 0-6-7-6-17-6Z"/><circle cx="16" cy="18" r="2" fill="#f4f4f4" stroke="none"/><circle cx="22" cy="14" r="2" fill="#f4f4f4" stroke="none"/><circle cx="30" cy="16" r="2" fill="#f4f4f4" stroke="none"/></svg>`,
+				LinkIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round"><path d="M18 30l12-12"/><path d="M15 21a7 7 0 0 1 10 0l4 4a7 7 0 0 1-10 10l-2-2"/><path d="M33 27a7 7 0 0 0-10 0l-4-4a7 7 0 0 1 10-10l2 2"/></svg>`,
+				CrownIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 35l4-19 8 8 5-16 5 16 8-8 4 19z"/><path d="M9 39h30"/></svg>`,
+				FriendsIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round"><circle cx="17" cy="17" r="6"/><circle cx="33" cy="17" r="6"/><path d="M6 39c0-7 5-12 11-12s11 5 11 12"/><path d="M23 39c0-7 4-12 10-12s9 5 9 12"/></svg>`,
+				NitroWheelIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="7"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M11 11l4 4M33 33l4 4M37 11l-4 4M15 33l-4 4"/></svg>`,
+				UndoIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20h14a10 10 0 0 1 0 20H18"/><path d="M23 14l-8 6 8 6"/></svg>`,
+				FireIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6c2 8 10 11 10 20a10 10 0 0 1-20 0c0-5 3-9 7-13 0 5 3 7 4 7 2-4 0-9-1-14Z"/></svg>`,
+				ReactionIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="18"/><circle cx="17" cy="20" r="2" fill="#f4f4f4" stroke="none"/><circle cx="31" cy="20" r="2" fill="#f4f4f4" stroke="none"/><path d="M16 29c4 5 12 5 16 0"/></svg>`,
+				PencilIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 37l4-11 17-17 6 6L21 32l-10 5Z"/><path d="M29 13l6 6"/></svg>`,
+				ClydeIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round"><path d="M9 18c7-5 23-5 30 0l2 17c-5 4-11 6-17 6s-12-2-17-6l2-17Z"/><circle cx="18" cy="26" r="2" fill="#f4f4f4" stroke="none"/><circle cx="30" cy="26" r="2" fill="#f4f4f4" stroke="none"/></svg>`,
+				OnekoIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19l3-9 7 6h6l7-6 3 9v13a9 9 0 0 1-9 9H20a9 9 0 0 1-9-9V19Z"/><circle cx="18" cy="26" r="2" fill="#f4f4f4" stroke="none"/><circle cx="30" cy="26" r="2" fill="#f4f4f4" stroke="none"/><path d="M21 33h6"/></svg>`,
+				default: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#f4f4f4" stroke-width="3"><rect x="10" y="10" width="28" height="28" rx="8"/><circle cx="24" cy="24" r="4" fill="#f4f4f4" stroke="none"/></svg>`,
+			}
+
+			const getJson = url =>
+				fetch(url).then(response => {
 					if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
 					return response.json()
 				})
-				.then(data => {
+
+			Promise.all([getJson('./index.json'), getJson('./sources.json')])
+				.then(([data, sources]) => {
 					document.title = data.name || document.title
 					document.getElementById('title').textContent = data.name || 'Valenced Plugins'
 					document.getElementById('subtitle').textContent = data.description || ''
@@ -166,14 +232,38 @@
 							const version =
 								plugin.channels?.latest || Object.keys(plugin.versions || {})[0] || '—'
 							const author = (plugin.author || '').split(' (')[0]
-							const icon =
-								plugin.icon && plugin.icon.startsWith('data:image/')
-									? `<img class="icon" src="${escapeHtml(plugin.icon)}" alt="" />`
-									: '<span class="icon"></span>'
+							const name = plugin.name || id
+							const source = `${REPO}/tree/main/${sources[id] || ''}`
+							const iconName = id === 'hakuxyz.oneko' ? 'OnekoIcon' : plugin.icon
+							const iconSvg =
+								typeof iconName === 'string' && iconName.startsWith('data:')
+									? ICONS.default
+									: ICONS[iconName] || ICONS.default
+							const body = [
+								`**Plugin:** ${name}`,
+								`**ID:** ${id}`,
+								`**Version:** ${version}`,
+								`**Source:** ${REPO}/tree/main/${sources[id] || ''}`,
+								'',
+								'**What happened?**',
+								'',
+								'**Steps to reproduce?**',
+								'',
+								'**Expected behavior?**',
+								'',
+								'**Device / Valenced version?**',
+								'',
+							].join('\n')
+							const issueUrl = `${REPO}/issues/new?${new URLSearchParams({
+								title: `Bug: ${name} ${version}`,
+								body,
+								labels: 'bug',
+							})}`
 							return `<article class="card">
-								<div class="top">${icon}<div class="name">${escapeHtml(plugin.name || id)}</div><span class="version">v${escapeHtml(version)}</span></div>
+								<div class="top"><img class="icon" src="${svgUrl(iconSvg)}" alt="" /><div class="name">${escapeHtml(name)}</div><span class="version">v${escapeHtml(version)}</span></div>
 								<p class="description">${escapeHtml(plugin.description || '')}</p>
 								<div class="meta"><span>${escapeHtml(author)}</span><span>${escapeHtml(id)}</span></div>
+								<div class="actions"><a class="action" href="${escapeHtml(source)}">Source code</a><a class="action" href="${escapeHtml(issueUrl)}">Report bug</a></div>
 							</article>`
 						})
 						.join('')

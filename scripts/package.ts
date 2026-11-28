@@ -20,6 +20,7 @@ mkdirSync(PagesDir, { recursive: true })
 cpSync('index.html', join(PagesDir, 'index.html'))
 
 let count = 0
+const sources: Record<string, string> = {}
 
 function addAssets(
 	dir: string,
@@ -43,6 +44,7 @@ for (const root of ['plugins', 'themes']) {
 			id: string
 			version: string
 		}
+		sources[manifest.id] = pluginDir.replace(/\\/g, '/')
 		const bundlePath = join(pluginDir, 'build', 'js', 'index.js')
 		if (!existsSync(bundlePath)) {
 			throw new Error(`Missing ${bundlePath}. Run "bun run build" first.`)
@@ -63,6 +65,11 @@ for (const root of ['plugins', 'themes']) {
 		console.log(`Packed ${fileName}`)
 	}
 }
+
+writeFileSync(
+	join(PagesDir, 'sources.json'),
+	new Uint8Array(Buffer.from(JSON.stringify(sources))),
+)
 
 // Emoji packs are prebuilt ZIPs and previews, downloaded only when selected.
 if (existsSync(ThemePacksDir)) {
