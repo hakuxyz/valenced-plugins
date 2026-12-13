@@ -17,10 +17,7 @@ type LooseBefore = (
 
 const beforeLoose = before as unknown as LooseBefore
 
-/**
- * Metro re-exports members as getters. Turn such a member into a writable
- * value property so the patcher can hook it.
- */
+// getter-only export, make it writable for the patcher
 function ensureWritable(parent: any, key: string): void {
 	try {
 		const desc = Object.getOwnPropertyDescriptor(parent, key)

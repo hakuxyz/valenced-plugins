@@ -73,10 +73,7 @@ interface Props {
 	onChange: (hex: string) => void
 }
 
-/**
- * Hand rolled saturation/value picker with a hue slider.
- * No text input, no Discord action sheet.
- */
+// hand-rolled sv picker with hue slider, no sheet
 export default function ColorPicker({ value, onChange }: Props) {
 	const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(value))
 	const [area, setArea] = useState({ w: 0, h: 0 })

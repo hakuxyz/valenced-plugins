@@ -8,16 +8,16 @@ import type {
 	ReactionEmoji,
 } from './shared'
 
-/** All reactions seen per message, used to recover data before Discord removes it. */
+// all reactions seen per message
 const known = new Map<string, Map<string, ReactionData>>()
 
-/** Deleted reactions we keep visible, per message. */
+// deleted ones we keep showing, per message
 const logs = new Map<string, Map<string, LoggedReaction>>()
 
-/** channelId for messages we have seen, used to force a row refresh. */
+// channel per message, for row refresh
 const channels = new Map<string, string>()
 
-/** Messages whose events we trigger, so we do not log our own refresh. */
+// messages we triggered, skip our own refresh
 const bypassed = new Set<string>()
 
 export function getDeletedReactions(messageId: string): LoggedReaction[] {
@@ -25,7 +25,7 @@ export function getDeletedReactions(messageId: string): LoggedReaction[] {
 	return map ? [...map.values()] : []
 }
 
-/** Removers recorded for one emoji, newest last. */
+// removers per emoji, newest last
 export function getRemovers(
 	messageId: string,
 	emoji: ReactionEmoji | undefined,
@@ -38,7 +38,7 @@ export function getRemovers(
 	)
 }
 
-/** Remember every reaction the row generator shows for a message. */
+// remember what the row generator showed
 export function recordMessage(
 	messageId: string,
 	channelId: string | undefined,
@@ -54,7 +54,7 @@ export function recordMessage(
 		const burst = reaction.burstCount ?? reaction.burst_count ?? 0
 		const key = `${messageId}:${emojiKey(reaction.emoji)}`
 
-		// Only positive counts are real. A zero count can be a bridge placeholder.
+		// only counts above 0 are real, 0 is placeholder junk
 		if (normal > 0)
 			seen.set(
 				reactionKey(messageId, reaction.emoji, ReactionType.Normal),
@@ -76,7 +76,7 @@ export function recordMessage(
 	}
 }
 
-/** Forget one user's removal when that user reacts again. */
+// user reacted again, forget their removal
 function forget(
 	messageId: string,
 	emoji: ReactionEmoji | undefined,
@@ -120,8 +120,7 @@ function rerender(messageId: string): void {
 	const channelId = channels.get(messageId)
 	if (!channelId) return
 
-	// The store has not processed the removal while this Flux event dispatches.
-	// Defer so the regenerated row sees the reaction actually gone.
+	// store hasn't caught up yet during dispatch, defer this
 	Promise.resolve().then(() => {
 		if (bypassed.has(messageId)) return
 		bypassed.add(messageId)

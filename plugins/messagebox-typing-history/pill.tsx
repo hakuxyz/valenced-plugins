@@ -22,20 +22,20 @@ interface Props {
 	channelId: string
 }
 
-/** Geometry of the pill for one button size. */
+// pill geometry for this button size
 interface Metrics {
-	/** Width of a single button. */
+	// button width
 	width: number
-	/** Height of a single button. */
+	// button height
 	height: number
 	fontSize: number
 	lineHeight: number
-	/** Padding of the pill around the buttons. */
+	// padding around the buttons
 	padH: number
 	padV: number
-	/** Radius of the pill. */
+	// pill radius
 	radius: number
-	/** Height of the divider between the buttons. */
+	// divider height
 	divider: number
 }
 
@@ -82,12 +82,12 @@ const METRICS: Record<ButtonSize, Metrics> = {
 	},
 }
 
-/** Gap between the pill and the message box, same for every size. */
+// gap to the message box, same for all sizes
 const GAP = 6
-/** Inset matching the message box padding. */
+// inset matches message box padding
 const INSET = 16
 
-/** Horizontal placement of the pill above the message box. */
+// horizontal spot above the message box
 function positionStyle(position: ButtonPosition, metrics: Metrics): ViewStyle {
 	switch (position) {
 		case 'left':
@@ -101,7 +101,7 @@ function positionStyle(position: ButtonPosition, metrics: Metrics): ViewStyle {
 	}
 }
 
-/** Snapshot is a string so React can compare it by value. */
+// string snapshot, react can compare by value
 function snapshot(channelId: string) {
 	const settings = currentSettings()
 	return `${settings.buttons ? 1 : 0}${settings.gestures ? 1 : 0}${settings.size}${settings.pillVisibility}${settings.position}${settings.raiseBy}${canUndo(channelId) ? 1 : 0}${canRedo(channelId) ? 1 : 0}`
@@ -116,8 +116,7 @@ function Button({
 }: {
 	label: string
 	accessibilityLabel: string
-	/** Whether there is history to act on. The button stays pressable so a
-	 * tap always reports what happened. */
+	// stay pressable even with no history, taps report back
 	available: boolean
 	onPress: () => void
 	metrics: Metrics
@@ -151,10 +150,7 @@ function Button({
 	)
 }
 
-/**
- * Small undo and redo pill that floats above the message box.
- * Re-renders whenever the channel history or the settings change.
- */
+// undo/redo pill floating above the message box
 export default function TypingHistoryPill({ channelId }: Props) {
 	const settings = currentSettings()
 	const metrics = METRICS[settings.size] ?? METRICS.normal
@@ -216,7 +212,7 @@ export default function TypingHistoryPill({ channelId }: Props) {
 const styles = StyleSheet.create({
 	pill: {
 		position: 'absolute',
-		// Horizontal placement comes from positionStyle().
+		// position comes from positionStyle()
 		zIndex: 5,
 		flexDirection: 'row',
 		alignItems: 'center',

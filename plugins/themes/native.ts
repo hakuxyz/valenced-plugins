@@ -17,7 +17,7 @@ declare module '@valenced/modules/native' {
 	}
 }
 
-/** Selection currently applied by the Themes API, if any. */
+// emoji selection in effect right now, if any
 export function readEmojiSelection(): EmojiSelection | undefined {
 	const state = JSON.parse(
 		callNativeMethodSync('valenced.themes.getState', []),
@@ -25,7 +25,7 @@ export function readEmojiSelection(): EmojiSelection | undefined {
 	return state.emoji
 }
 
-/** Persists the selection native applies before JavaScript starts. Pass null to reset. */
+// save it, native applies before js starts, null resets
 export function writeEmojiSelection(selection: EmojiSelection | null) {
 	return callNativeMethod('valenced.themes.setEmoji', [
 		selection && JSON.stringify(selection),

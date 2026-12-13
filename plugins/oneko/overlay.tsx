@@ -19,9 +19,9 @@ const sheets = Object.fromEntries(
 	]),
 ) as Record<SkinKey, { uri: string }>
 
-/** How long after the last touch the cat keeps chasing it. */
+// how long the cat chases after the last touch
 const FOLLOW_WINDOW = 2500
-/** Time without a touch before the cat can fall asleep (when enabled). */
+// idle time before sleep (when enabled)
 const SLEEP_DELAY = 12000
 
 type Sprite = readonly [number, number]
@@ -30,7 +30,7 @@ function pick<T>(arr: readonly T[]): T {
 	return arr[Math.floor(Math.random() * arr.length)]
 }
 
-// Shared animation state so every mounted overlay shows the same cat.
+// shared anim state, one cat everywhere
 const sharedX = new Animated.Value(-240)
 const sharedY = new Animated.Value(-240)
 const sharedPos = { x: 32, y: 32 }
@@ -223,10 +223,7 @@ function stopIfIdle() {
 	}
 }
 
-/**
- * Absolutely positioned cat that chases the last touch point.
- * Rendered inside the app root view by the plugin's view patch.
- */
+// the cat, follows the last touch
 export default function OnekoOverlay() {
 	const [sprite, setSprite] = useState(sharedSprite)
 	const [size, setSize] = useState(sharedSize)

@@ -28,17 +28,12 @@ const insteadLoose = instead as unknown as LooseInstead
 
 const OVERLAY_KEY = 'hakuxyz-oneko-overlay'
 
-/** Props objects we already injected into, to avoid duplicates. */
+// props we already injected into, no dupes
 let mounted = new WeakSet<object>()
-/** Parent/key pairs already hooked, so every module holding a view is patched. */
+// patched parent/key pairs
 let patched = new WeakMap<object, Set<string>>()
 
-/**
- * Metro re-exports members such as `react-native`'s `View` as getters on the
- * module namespace, and a plain assignment cannot replace a getter. Rewrite
- * such a member as a normal writable property holding the same function, so
- * the patcher can hook it instead of failing silently.
- */
+// getter-only export, make it writable so patching works
 function ensureWritable(parent: any, key: string): void {
 	try {
 		const desc = Object.getOwnPropertyDescriptor(parent, key)
@@ -55,7 +50,7 @@ function ensureWritable(parent: any, key: string): void {
 	} catch {}
 }
 
-/** Recursively flattens nested style arrays, as `StyleSheet.flatten` does. */
+// flatten nested styles, like StyleSheet.flatten
 function flattenStyle(style: unknown, out: unknown[] = []): unknown[] {
 	if (Array.isArray(style)) {
 		for (const entry of style) flattenStyle(entry, out)
@@ -65,17 +60,13 @@ function flattenStyle(style: unknown, out: unknown[] = []): unknown[] {
 	return out
 }
 
-/**
- * Structural match for the navigation stack holding the main and modal
- * routes. Minified builds drop `type.name`, so the navigation state in the
- * props is what identifies the element.
- */
+// minified builds drop type.name, match the nav state instead
 function isNavStack(node: any): boolean {
 	if (!node || typeof node !== 'object') return false
 
 	const type = node.type
 	const name = type?.name ?? type?.displayName ?? ''
-	// Root/navigation markers.
+	// root/nav markers
 	if (
 		name === 'NativeStackViewInner' ||
 		name === 'App' ||
@@ -110,10 +101,10 @@ function isNavStack(node: any): boolean {
 	return false
 }
 
-/** Whether this element is the app root view holding the navigation stack. */
+// the app root holding the nav stack?
 function isRootProps(props: any): boolean {
 	if (!props || typeof props !== 'object') return false
-	// Deep flattened: the style may be a nested array of style objects.
+	// styles can nest, flatten deep
 	if (
 		!flattenStyle(props.style).some(
 			(s: any) =>
@@ -132,13 +123,7 @@ function isRootProps(props: any): boolean {
 	return list.some(isNavStack) || isNavStack(props)
 }
 
-/**
- * Injects the cat overlay and touch tracking into the given props.
- *
- * The props are the ones the caller passed to `View`, so mutating them
- * changes what `View` actually renders - the same approach the proven
- * root view injections use.
- */
+// inject cat overlay and touch tracking here
 function mountInto(props: any) {
 	if (!props || typeof props !== 'object' || mounted.has(props)) return
 	mounted.add(props)
@@ -151,11 +136,7 @@ function mountInto(props: any) {
 			: []
 	props.children = [...list, createElement(OnekoOverlay, { key: OVERLAY_KEY })]
 
-	// The root view almost never becomes the responder itself, so the plain
-	// responder events never reach it. Capture phase decision events are
-	// dispatched from the root down for every touch, which makes them the
-	// reliable place to observe touch positions. They must never claim the
-	// responder, so the original result is passed through untouched.
+	// root view rarely responds, capture events see every touch
 	const prevStartCapture = props.onStartShouldSetResponderCapture
 	const prevMoveCapture = props.onMoveShouldSetResponderCapture
 	const prevGrant = props.onResponderGrant
@@ -188,7 +169,7 @@ function mountInto(props: any) {
 	}
 }
 
-/** Checks the props of a `View` render and injects when it is the root. */
+// inject when this View turns out to be the root
 function mountProps(props: any) {
 	try {
 		if (isRootProps(props)) mountInto(props)
@@ -210,7 +191,7 @@ function unmarkPatched(parent: object, key: string) {
 	patched.get(parent)?.delete(key)
 }
 
-/** Patches once and unmarks again when the lifecycle cleans the patch up. */
+// patch once, clear the mark on cleanup
 function register(
 	cleanup: Cleanup,
 	parent: object,
@@ -233,7 +214,7 @@ function register(
 	})
 }
 
-/** Patches a component so its props pass through `mountProps` before it runs. */
+// props go through mountProps first
 function patchComponent(
 	target: any,
 	parent: Record<string, AnyFunction>,
@@ -244,7 +225,7 @@ function patchComponent(
 	if (!target || depth > 3) return
 
 	if (typeof target === 'function') {
-		// Class component: render() takes no props, read them from the instance.
+		// class: render() has no props arg, use the instance
 		if (typeof target.prototype?.render === 'function') {
 			const proto = target.prototype as unknown as Record<string, AnyFunction>
 			register(cleanup, proto, 'render', () =>
@@ -259,12 +240,12 @@ function patchComponent(
 			)
 			return
 		}
-		// Plain function component: the props are the first call argument.
+		// plain fn: props are the first arg
 		ensureWritable(parent, key)
 		register(cleanup, parent, key, () =>
 			beforeLoose(parent, key, (args: any[]) => {
 				mountProps(args?.[0])
-				// Valenced replaces the call arguments with the return value.
+				// valenced swaps args for the return value
 				return args
 			}),
 		)
@@ -272,7 +253,7 @@ function patchComponent(
 	}
 
 	if (typeof target === 'object') {
-		// forwardRef wrapper: render(props, ref).
+		// forwardRef: render(props, ref)
 		if (typeof target.render === 'function') {
 			const ref = target as unknown as Record<string, AnyFunction>
 			register(cleanup, ref, 'render', () =>
@@ -283,7 +264,7 @@ function patchComponent(
 			)
 			return
 		}
-		// memo wrapper: hook the inner type through the memo object.
+		// memo: hook the inner thing
 		if (target.type) {
 			patchComponent(
 				target.type,
@@ -315,9 +296,9 @@ function install(cleanup: Cleanup) {
 		} catch {}
 	}
 
-	// Discord's common General view, which renders the app root.
+	// discord's General view renders the app root
 	cleanup(getModules(withProps('Button', 'Text', 'View'), scan))
-	// React Native's own View export as a fallback.
+	// rn View export as fallback
 	cleanup(getModules(withProps('View', 'Text', 'Image'), scan))
 	cleanup(getModules(withProps('View', 'Text', 'Image', 'ScrollView'), scan))
 }
@@ -327,7 +308,7 @@ export default plugin<{ jsonStorage: Settings }>({
 		load: true,
 		default: DefaultSettings,
 	},
-	// Runs before the first render, so the cat is there from the start.
+	// runs before first render, cat's there from the start
 	init({ cleanup, jsonStorage }) {
 		setSettingsGetter(() => ({
 			...DefaultSettings,

@@ -9,7 +9,7 @@ export type Category = {
 	packs: Pack[]
 }
 
-/** Emoji shown as preview rows in settings, same sample as the official themes settings. */
+// preview sample, same as the official settings
 export const PreviewSample = [
 	'1f600',
 	'1f602',
@@ -74,9 +74,9 @@ export const PACKS: Pack[] = CATEGORIES.flatMap(category => category.packs)
 export const GroupId = 'packs'
 
 export interface Settings {
-	/** Currently selected pack id, or null when no pack is selected. */
+	// selected pack, null when none
 	selected: string | null
-	/** Pack ids that have been downloaded and extracted to plugin storage. */
+	// downloaded packs, extracted to plugin storage
 	downloaded: string[]
 }
 

@@ -3,29 +3,29 @@ import { ButtonPositions, clampRaise, DefaultSettings } from './shared'
 import type { Settings } from './shared'
 
 interface History {
-	/** Older text states, newest last. */
+	// undo stack, newest last
 	past: string[]
-	/** Text states that were undone. */
+	// redo stack
 	future: string[]
-	/** Text we last saw for this channel. */
+	// last seen text per channel
 	current: string
 	seeded: boolean
-	/** Timestamp of the last recorded change, for grouping bursts. */
+	// last change time, groups bursts
 	lastChange: number
 }
 
-/** Milliseconds of silence that start a new undo step. */
+// silence that starts a new undo step (ms)
 const GROUP_MS = 700
 const MAX_STEPS = 200
 
 const histories = new Map<string, History>()
 const listeners = new Set<() => void>()
 
-/** Set while history text is pushed into the input, to avoid recording it. */
+// true while replaying history, don't record that
 let suppress = false
 let settingsGetter: () => Settings = () => DefaultSettings
 let applier: ((text: string) => void) | undefined
-/** Text the last undo or redo tried to write back. */
+// text the last undo/redo tried to write
 let applied: string | undefined
 
 type Reporter = (
@@ -41,17 +41,17 @@ export function setSettingsGetter(fn: () => Settings) {
 	settingsGetter = fn
 }
 
-/** Called whenever the plugin settings changed, so the pill re-reads them. */
+// fired when settings change, pill re-reads them
 export function settingsChanged() {
 	notify()
 }
 
-/** Registers the diagnostic callback used after undo and redo. */
+// set the diagnostic callback
 export function setReporter(fn: Reporter) {
 	reporter = fn
 }
 
-/** Reports what an undo or redo attempt did. */
+// report what undo/redo did
 export function report(
 	action: string,
 	channelId: string,
@@ -63,12 +63,12 @@ export function report(
 	} catch {}
 }
 
-/** Text the last undo or redo tried to write back. */
+// text the last undo/redo tried to write
 export function lastApplied(): string | undefined {
 	return applied
 }
 
-/** History counters, used by the diagnostic toast. */
+// counters for the diagnostic toast
 export function debugHistory(channelId: string): {
 	past: number
 	future: number
@@ -78,7 +78,7 @@ export function debugHistory(channelId: string): {
 	return { past: h.past.length, future: h.future.length, current: h.current }
 }
 
-/** Draft Discord stored for the channel, used by the diagnostic toast. */
+// draft discord stored, for the toast
 export function readDraft(channelId: string): unknown {
 	try {
 		return store('DraftStore')?.getDraft?.(channelId, 0)
@@ -103,7 +103,7 @@ export function currentSettings(): Settings {
 	}
 }
 
-/** Sets the function that writes text back into the message box. */
+// sets the text writer
 export function setApplier(fn: (text: string) => void) {
 	applier = fn
 }
@@ -148,13 +148,13 @@ export function selectedChannelId(): string {
 	}
 }
 
-/** Resolves the channel a history entry belongs to. */
+// which channel does this entry belong to
 export function channelFor(explicit?: string): string {
 	if (explicit) return explicit
 	return selectedChannelId() || 'unknown'
 }
 
-/** Captures the text that was already in the box before any typing. */
+// grab the starting text before typing
 export function seed(channelId: string, value: unknown) {
 	const h = history(channelId)
 	if (h.seeded) return
@@ -171,7 +171,7 @@ export function seed(channelId: string, value: unknown) {
 	} catch {}
 }
 
-/** Records a text change made by the user. */
+// record a user text change
 export function record(channelId: string, text: string) {
 	if (suppress) return
 
@@ -206,7 +206,7 @@ function commit(channelId: string, text: string) {
 	notify()
 }
 
-/** Steps one undo back. Returns false when there is nothing to undo. */
+// one step back, false when there's nothing
 export function undo(channelId: string): boolean {
 	const h = history(channelId)
 	if (h.past.length === 0) return false
@@ -217,7 +217,7 @@ export function undo(channelId: string): boolean {
 	return true
 }
 
-/** Steps one redo forward. Returns false when there is nothing to redo. */
+// one step forward, false when there's nothing
 export function redo(channelId: string): boolean {
 	const h = history(channelId)
 	if (h.future.length === 0) return false

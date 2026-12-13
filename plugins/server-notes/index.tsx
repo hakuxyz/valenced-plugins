@@ -103,7 +103,7 @@ export default plugin<{ jsonStorage: Settings }>({
 					return
 				}
 			} catch {}
-			// Pending id is stored; user can open plugin settings to edit.
+			// id is saved, user can edit it in settings
 		}
 
 		tryPatchGuildMenu(cleanup, openEditor)

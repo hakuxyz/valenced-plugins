@@ -18,10 +18,7 @@ const insteadLoose = instead as unknown as (
 	hook: Instead,
 ) => () => boolean
 
-/**
- * Matches a module that exposes a function either directly, as a named
- * export, or as its default export.
- */
+// fn can be the export itself, named, or default
 const withFunctionName = createFilterGenerator<[name: string]>(
 	([name], _id, exports) => {
 		if (typeof exports === 'function') return exports.name === name

@@ -254,7 +254,7 @@ export default function SettingsComponent({
 	const [editingId, setEditingId] = useState<string | null>(null)
 	const [adding, setAdding] = useState(false)
 
-	// If opened from server context menu, jump straight to editor
+	// opened from the server menu? go straight to editor
 	useEffect(() => {
 		const pending = storage.cache?.pendingGuildId
 		if (pending) {

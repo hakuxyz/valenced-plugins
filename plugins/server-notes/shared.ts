@@ -1,12 +1,12 @@
 export interface ServerNote {
-	/** Preset key or "#rrggbb" hex color */
+	// preset key or "#rrggbb"
 	color: string
 	note: string
 }
 
 export interface Settings {
 	notes: Record<string, ServerNote>
-	/** Guild ID to auto-open in editor when settings open (transient helper) */
+	// guild to auto-open in the editor (just a temp helper)
 	pendingGuildId?: string | null
 }
 

@@ -3,7 +3,7 @@ import { getDeletedReactions, recordMessage } from './logger'
 import { reactionKey } from './shared'
 import type { LoggedReaction, MessageRow, ReactionData } from './shared'
 
-/** Discord marks a regenerated row as changed before sending it to native. */
+// regenerated rows get marked changed before going native
 const UpdateChangeType = 2
 const DeepRed = processColor('#8B0000')
 
@@ -16,7 +16,7 @@ function styleDeleted(reaction: ReactionData): ReactionData {
 		isMeBurst: false,
 	}
 
-	// A burst pill is what triggers Nitro's "A better way to react" prompt.
+	// burst pill triggers the nitro prompt
 	delete styled.burstCount
 	delete styled.burst_count
 	delete styled.themedBurstColors

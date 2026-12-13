@@ -134,11 +134,7 @@ export interface Replacement {
 	host: string
 }
 
-/**
- * Accepts a bare domain, a full URL, or an instance URL with a path prefix.
- * Query strings and fragments are ignored because link fixers expect the
- * original post path to be appended.
- */
+// bare domain or full url, query and fragment get dropped
 export function normalizeReplacement(
 	raw: string | undefined,
 	fallback: string,
@@ -208,7 +204,7 @@ export function matchesPlatform(host: string, key: PlatformKey): boolean {
 const URL_PATTERN = /\b(https?:\/\/)([^\s<>"'`]+)/gi
 const TRAILING_PUNCTUATION = /[.,;:!)\]}]+$/
 
-/** Platforms whose links only ever carry tracking query strings. */
+// only tracking params here, cleaning is enough
 const STRIP_QUERY = new Set<PlatformKey>(['twitter', 'x'])
 
 export function rewriteContent(content: string, settings: Settings): string {
@@ -236,7 +232,7 @@ export function rewriteContent(content: string, settings: Settings): string {
 		if (settings.platforms[key]?.enabled) replacements.set(key, replacement)
 	}
 
-	// Community fixer we never rewrite, only clean.
+	// community fixer, clean only, never rewrite
 	fixedHosts.set('vxtwitter.com', 'twitter')
 
 	if (replacements.size === 0) return content

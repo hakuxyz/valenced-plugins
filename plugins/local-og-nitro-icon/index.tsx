@@ -109,11 +109,10 @@ function shouldAffectProfile(
 		return { kind: 'premium' }
 	}
 
-	// Fallback: if premium type is unknown but Nitro badge is present, treat as
-	// premium-subscription badge and apply enabled toggles conservatively.
+	// type unknown but nitro badge there, treat as premium
 	if (Array.isArray(profile?.badges) && profile.badges.some(isNitroBadge)) {
 		const starter = isStarterPeriod(premiumSince)
-		// Without a clear type, avoid removing badges unless explicitly premium.
+		// unclear type? don't remove badges
 		if (settings.applyNitroBasic || settings.applyNitroPremium) {
 			return { kind: starter ? 'basic' : 'premium' }
 		}
@@ -156,7 +155,7 @@ function transformBadges(
 		}
 
 		if (settings.premiumMode === 'removeEvolved') {
-			// Only replace the starter badge and keep other evolved badges.
+			// only swap the starter badge, leave evolved ones
 			if (isStarterPeriod(premiumSince)) {
 				changed = true
 				out.push({ ...badge, icon: OG_NITRO_ICON })
@@ -210,9 +209,7 @@ function transformProfile(
 			;(next as UserProfileLike).badges = nextBadges
 		}
 
-		// When enabled, nudge tenure back locally so areas that derive
-		// Nitro evolution from premium tenure (such as Your badges) can show
-		// the original/starter state for forced-original behavior.
+		// fake tenure back a bit so the old icon shows everywhere
 		if (affectOwnBadges && target.kind === 'premium') {
 			if (settings.premiumMode === 'original') {
 				const beforeSince = (next as UserProfileLike).premiumSince

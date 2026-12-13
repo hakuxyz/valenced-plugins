@@ -44,59 +44,49 @@ const beforeLoose = before as unknown as LooseBefore
 const PILL_KEY = 'hakuxyz-typing-history-pill'
 const GUARD_NAME = 'ChatInputGuardWrapper'
 
-/** Components already patched, shared across lifecycle calls. */
+// already patched, shared across start and stop
 const seen = new Set<unknown>()
 
-/** Input instances whose handler we already observe. */
+// inputs we already watch
 const wired = new WeakSet<object>()
 
-/** Wrappers installed over an input handler, keyed by the original. */
+// wrappers over input handlers, keyed by original
 const inputWrappers = new WeakMap<object, AnyFunction>()
 
-/** Marks a handler as wrapped, so it is never wrapped a second time. */
+// wrapped once, never twice
 const WRAPPED = '__hakuxyzTypingHistory'
 
-/** Cleanup registry of the running lifecycle, used while rendering. */
+// cleanups for the current run, used while rendering
 let register: Cleanup | undefined
-/** Latest input instance, the preferred writer for history. */
+// newest input, writes history
 let latestInstance: any
-/** Latest input props, used to resolve the live channel. */
+// newest props, used to find the channel
 let latestInputProps: any
-/**
- * The ref object itself, not its value.
- *
- * `chatInputRef.current` is only filled in after the children mounted, and
- * the wrapper around the input is not guaranteed to render again afterwards.
- * Keeping the object means the instance can be resolved at the moment
- * history is applied instead of during whichever render happened to see it.
- */
+// keep the ref object, current only fills after mount
 let refHolderRef: any
-/** Callback ref seen for the chat input, captured when invoked. */
+// chat input callback ref, set when it fires
 let callbackRefSeen = false
-/** Modules that can write text to the chat input. */
+// modules that can write into the input
 const chatModules = new Set<any>()
-/** Module that owns `handleTextChanged`, observed and used as a writer. */
+// module with handleTextChanged, also a writer
 let chatHandler: any
-/** Modules that may insert text. */
+// modules that insert text
 const insertModules = new Set<any>()
-/** Modules that may set/clear text. */
+// modules that set/clear text
 const setterModules = new Set<any>()
-/** Draft store modules. */
+// draft stores
 const draftModules = new Set<any>()
-/** ComponentDispatch-like modules. */
+// ComponentDispatch-ish modules
 let componentDispatch: any
-/** Flux dispatcher module. */
+// flux dispatcher
 let fluxDispatcher: any
-/** Every input element in the message box subtree, all of them live. */
+// all inputs in the message box subtree
 let latestInputs: any[] = []
-/** Channel the latest render belongs to. */
+// channel of the latest render
 let latestChannel = ''
-/**
- * Set once the guard wrapper render found a place for the pill, so the
- * `ChatInput` fallback does not inject a second copy of it.
- */
+// pill placed already, fallback shouldn't add another
 let guardActive = false
-/** Set by the last `decorate` call when it found a place for the pill. */
+// last decorate() found a spot for the pill
 let injected = false
 
 const WALKABLE = new Set(['props', 'children'])
@@ -180,9 +170,9 @@ function liveChannel(): string {
 
 interface Located {
 	input: any
-	/** Deepest ancestor holding an array of children, where the pill goes. */
+	// deepest parent with a children array, pill goes here
 	row: any
-	/** Deepest View ancestor, which owns the responder gesture handlers. */
+	// deepest View, owns the responder gestures
 	host: any
 }
 

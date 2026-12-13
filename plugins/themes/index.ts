@@ -22,8 +22,7 @@ export default plugin<{ jsonStorage: Settings }>({
 
 			const settings = { ...DefaultSettings, ...jsonStorage.cache }
 			const pack = PACKS.find(p => p.id === settings.selected)
-			// Only packs recorded as downloaded have images in storage, so the
-			// selection survives a reload without re-downloading.
+			// only downloaded packs have images stored, skip the rest
 			if (!pack || !settings.downloaded.includes(pack.id)) return
 
 			const images = `${pluginStorageDirFor(plugin.manifest.id)}/packs/${pack.id}`
@@ -32,8 +31,7 @@ export default plugin<{ jsonStorage: Settings }>({
 				images,
 			})
 
-			// Older installs saved a pack without writing the native selection.
-			// Never take over a pack chosen in another themes provider.
+			// old installs miss the native selection, don't take others'
 			const current = readEmojiSelection()
 			if (!current || current.plugin === plugin.manifest.id)
 				void writeEmojiSelection({
@@ -43,7 +41,7 @@ export default plugin<{ jsonStorage: Settings }>({
 					images,
 				}).catch(e => plugin.reportError(e))
 		} catch (e) {
-			// reportError only logs, so a bad pack can never disable the plugin.
+			// reportError just logs, a bad pack can't kill the plugin
 			plugin.reportError(e)
 		}
 	},

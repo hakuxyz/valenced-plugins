@@ -35,7 +35,7 @@ export interface Settings {
 	enabled: boolean
 	size: SizeKey
 	speed: SpeedKey
-	/** Let the cat sleep after a while without touching the screen. */
+	// sleep after a while with no touches
 	sleep: boolean
 	skin: SkinKey
 }

@@ -14,7 +14,7 @@ export const DefaultSettings: Settings = {
 	affectYourBadges: true,
 }
 
-// Classic/original Nitro subscriber badge icon (before evolution).
+// old nitro badge, before the evolution redesign
 export const OG_NITRO_ICON = '2ba85e8026a8614b640c2837bcdfe21b'
 
 export function isNitroPremiumType(premiumType: unknown): boolean {
@@ -49,7 +49,7 @@ export function isStarterPeriod(premiumSince: unknown): boolean {
 	const now = Date.now()
 	const diff = now - since.getTime()
 	if (diff < 0) return true
-	// Treat < ~1 month as starter/before evolution.
+	// under a month or so counts as starter
 	return diff < 30 * 24 * 60 * 60 * 1000
 }
 

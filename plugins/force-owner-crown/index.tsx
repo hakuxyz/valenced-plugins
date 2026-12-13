@@ -36,12 +36,7 @@ const beforeLoose = before as unknown as LooseBefore
 const afterLoose = after as unknown as LooseAfter
 const insteadLoose = instead as unknown as LooseInstead
 
-/**
- * Metro re-exports members as getters on the module namespace, and a plain
- * assignment cannot replace a getter. Rewrite such a member as a normal
- * writable property holding the same function, so the patcher can hook it
- * instead of failing silently.
- */
+// getter-only export, make it writable or patching silently fails
 function ensureWritable(parent: any, key: string): void {
 	try {
 		const desc = Object.getOwnPropertyDescriptor(parent, key)
@@ -109,12 +104,9 @@ const CROWN_ASSET_NAMES = [
 	'Crown',
 ]
 
-/**
- * Asset registered at runtime whose name merely contains "crown". Only a
- * fallback: it may just as well be a boost crown or a badge.
- */
+// name just contains crown, could be anything, last resort
 let registeredCrownId: number | undefined
-/** Cached once a lookup succeeded, so rows do not rescan assets. */
+// cached after first hit, don't rescan every row
 let resolvedCrown: number | { uri: string } | undefined
 const crownFallback: { uri: string } = {
 	uri: `data:image/png;base64,${CROWN_PNG}`,
@@ -133,9 +125,7 @@ function storeByName(name: string): Record<string, AnyFunction> | undefined {
 function resolveCrownSource(): number | { uri: string } {
 	if (resolvedCrown) return resolvedCrown
 
-	// Exact names first. A runtime "crown" match may be an unrelated icon,
-	// and until now it preempted this lookup and could render the wrong
-	// glyph instead of the owner crown.
+	// exact names first, loose crown match grabbed wrong icons before
 	for (const name of CROWN_ASSET_NAMES) {
 		try {
 			const id = getAssetIdByName(name)
@@ -164,7 +154,7 @@ function resolveCrownSource(): number | { uri: string } {
 	return crownFallback
 }
 
-/** Numeric asset id of the crown, once one resolved to an asset. */
+// crown asset id, once found
 function crownAssetId(): number | undefined {
 	resolveCrownSource()
 	return typeof resolvedCrown === 'number' ? resolvedCrown : undefined
@@ -275,10 +265,7 @@ function isRowOwner(owner: Slot['owner']): boolean {
 	return false
 }
 
-/**
- * Whether the slot owner renders text. An image is not a valid child of a
- * `Text`, so such a slot is never used for the crown.
- */
+// image can't live inside Text, those slots are out
 function isTextOwner(owner: Slot['owner']): boolean {
 	const name = nodeTypeName(owner)
 	if (name === 'Text' || name === 'RCTText') return true
@@ -286,7 +273,7 @@ function isTextOwner(owner: Slot['owner']): boolean {
 	return type === 'Text' || type === 'RCTText'
 }
 
-/** Row containers in the tree, deepest first, used when no name was found. */
+// row containers, deepest first, fallback if no name
 function collectRows(node: any, owner: Slot['owner'], out: Slot[]): void {
 	if (Array.isArray(node)) {
 		for (const child of node) {
@@ -323,10 +310,7 @@ function userStore(): UserStoreLike | undefined {
 	return storeByName('UserStore') as unknown as UserStoreLike | undefined
 }
 
-/**
- * The user a row renders. Not every build puts `user` on the row props, so
- * the member object and a plain `userId` are tried as well.
- */
+// not every build puts user on props, fall back to userId
 function resolveUser(props: RowProps | undefined): User | undefined {
 	if (!props) return undefined
 
@@ -393,13 +377,11 @@ function decorate(result: any, props: RowProps | undefined): any {
 	const knownOwner = !!user
 	let names: string[]
 	if (user) {
-		// The row tells us who it renders, so only the owner may match.
+		// row already has the user, only owner can match
 		if (user.id !== guild.ownerId) return result
 		names = candidateNames(user, guildId)
 	} else {
-		// Without a user on the props the rendered name is the only proof
-		// that this row is the owner. `collectSlots` matches on it as well,
-		// so other rows can never receive a crown.
+		// no user on props, so the name is the only proof
 		let owner: User | undefined
 		try {
 			owner = userStore()?.getUser?.(guild.ownerId)
@@ -411,21 +393,18 @@ function decorate(result: any, props: RowProps | undefined): any {
 	}
 	if (names.length === 0) return result
 
-	// Cheap gate for the fallback path: a row that does not show one of the
-	// owner's names cannot be the owner row.
+	// quick gate: owner rows show an owner name somewhere
 	if (!knownOwner && !containsName(result, names)) return result
 
-	// Discord already rendered a crown somewhere in this row.
+	// crown's already there
 	resolveCrownSource()
 	if (walk(result, isCrownNode)) return result
 
-	// Name based slots first, so the crown lands next to the username. Text
-	// owners are dropped because an image is not a valid child of a `Text`.
+	// name slots first, crown belongs next to the name
 	let slots: Slot[] = []
 	collectSlots(result, null, names, slots)
 	slots = slots.filter(slot => !isTextOwner(slot.owner))
-	// The name agnostic row fallback is only safe when the row is known to
-	// be the owner; otherwise it would decorate every row in the list.
+	// fallback only safe on the owner row, else all get one
 	if (slots.length === 0 && knownOwner) collectRows(result, null, slots)
 	if (slots.length === 0) return result
 
@@ -445,7 +424,7 @@ function decorate(result: any, props: RowProps | undefined): any {
 	return result
 }
 
-/** Captures the props of a render call and decorates its element tree. */
+// grab the render props, decorate the tree
 function patchWithPropsCapture(
 	parent: Record<string, AnyFunction>,
 	key: string,
@@ -455,7 +434,7 @@ function patchWithPropsCapture(
 	cleanup(
 		beforeLoose(parent, key, (args: any[]) => {
 			pending = args?.[0] as RowProps
-			// Valenced replaces the call arguments with the return value.
+			// valenced swaps the args for the return value
 			return args
 		}),
 	)
@@ -473,10 +452,7 @@ function patchWithPropsCapture(
 	)
 }
 
-/**
- * Attaches the crown hook to a component in whatever shape Discord wrapped it
- * in: plain function, class, forwardRef or memo.
- */
+// hook whatever shape discord wrapped it in
 function patchRenderable(
 	target: any,
 	parent: Record<string, AnyFunction>,
@@ -488,7 +464,7 @@ function patchRenderable(
 	seen.add(target)
 
 	if (typeof target === 'function') {
-		// Class component: render() has no props argument, read them from the instance.
+		// class: render() gets no props, read the instance
 		if (typeof target.prototype?.render === 'function') {
 			if (seen.has(target.prototype)) return
 			seen.add(target.prototype)
@@ -508,13 +484,13 @@ function patchRenderable(
 			)
 			return
 		}
-		// Plain function component.
+		// plain function
 		patchWithPropsCapture(parent, key, cleanup)
 		return
 	}
 
 	if (target && typeof target === 'object') {
-		// forwardRef wrapper.
+		// forwardRef wrapper
 		if (typeof target.render === 'function') {
 			patchWithPropsCapture(
 				target as unknown as Record<string, AnyFunction>,
@@ -523,7 +499,7 @@ function patchRenderable(
 			)
 			return
 		}
-		// memo wrapper: hook the inner type through the memo object.
+		// memo: hook the inner thing
 		if (target.type) {
 			patchRenderable(
 				target.type,

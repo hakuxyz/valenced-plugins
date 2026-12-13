@@ -1,27 +1,27 @@
 export type ButtonSize = 'small' | 'normal' | 'large' | 'extraLarge'
 export type PillVisibility = 'always' | 'whenAvailable'
-/** Where the undo and redo pill sits around the message box. */
+// where the pill sits
 export type ButtonPosition = 'right' | 'center' | 'left'
 
-/** Valid positions, also used to discard stale stored values. */
+// valid spots, also drops stale stored values
 export const ButtonPositions: ButtonPosition[] = ['right', 'center', 'left']
 
 export interface Settings {
-	/** Show the undo and redo pill next to the message box. */
+	// show the pill at all
 	buttons: boolean
-	/** Two finger tap to undo, two finger hold or double tap to redo. */
+	// two-finger tap undo, hold or double tap redo
 	gestures: boolean
-	/** Size of the undo and redo buttons. */
+	// button size
 	size: ButtonSize
-	/** Show the pill permanently or only when there is something to undo or redo. */
+	// always show, or only with history
 	pillVisibility: PillVisibility
-	/** Horizontal position of the pill relative to the message box. */
+	// horizontal pill position
 	position: ButtonPosition
-	/** Extra pixels to raise the pill above the message box. */
+	// extra px to lift the pill
 	raiseBy: number
 }
 
-/** Max extra raise in pixels, so a bad stored value cannot push the pill off-screen. */
+// cap, so a junk stored value can't push it off-screen
 export const RAISE_LIMIT = 240
 
 export function clampRaise(value: number): number {
@@ -29,7 +29,7 @@ export function clampRaise(value: number): number {
 	return Math.max(0, Math.min(RAISE_LIMIT, Math.round(value)))
 }
 
-/** Top offset of the pill relative to the message box row. */
+// pill offset from the message box row
 export function pillTop(
 	height: number,
 	padV: number,

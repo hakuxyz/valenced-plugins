@@ -2,12 +2,12 @@ import { DefaultSettings } from './shared'
 import type { Settings } from './shared'
 
 export const touch = {
-	/** Last touch position in root view coordinates. */
+	// last touch position, root coords
 	x: 0,
 	y: 0,
-	/** Timestamp of the last touch, 0 when there never was one. */
+	// last touch time, 0 means never
 	t: 0,
-	/** Whether a finger is currently down. */
+	// finger down right now?
 	down: false,
 }
 

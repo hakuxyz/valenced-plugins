@@ -30,11 +30,7 @@ const insteadLoose = instead as unknown as (
 	hook: Instead,
 ) => () => boolean
 
-/**
- * The patched profile object is mutated in place, so after the first patch
- * profile.themeColors is no longer a reliable sign that the user has real
- * Nitro colors. Remember the original value per profile object instead.
- */
+// patched profiles get mutated, remember the real colors
 const originalThemeColors = new WeakMap<object, number[] | null>()
 
 function getOriginalThemeColors(profile: UserProfile): number[] | null {
@@ -81,9 +77,7 @@ export default plugin<{ jsonStorage: Settings }>({
 							try {
 								const settings = currentSettings()
 
-								// Always show the colors picked in the plugin on your
-								// own profile, even if the cached profile already has
-								// theme colors from an earlier patch.
+								// own profile always shows the picked colors
 								if (isCurrentUser(args[0], profile)) {
 									const colors = currentColors()
 									if (colors) {
@@ -93,7 +87,7 @@ export default plugin<{ jsonStorage: Settings }>({
 									}
 								}
 
-								// Only keep real Nitro colors of other profiles.
+								// other profiles: keep only real nitro colors
 								if (settings.nitroFirst && getOriginalThemeColors(profile)) {
 									return profile
 								}

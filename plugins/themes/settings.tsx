@@ -76,7 +76,7 @@ async function concurrently<T>(
 	)
 }
 
-/** Single sample emoji used as a row icon. */
+// one sample emoji as row icon
 function PreviewIcon({ packId }: { packId: string }) {
 	return (
 		<Image
@@ -88,7 +88,7 @@ function PreviewIcon({ packId }: { packId: string }) {
 	)
 }
 
-/** The pack's sample emoji row, shown before download. */
+// pack preview row, shown before download
 function PreviewStrip({ packId }: { packId: string }) {
 	return (
 		<Stack direction="horizontal" spacing={4} style={{ flexWrap: 'wrap' }}>
@@ -170,7 +170,7 @@ function openUninstallConfirm(pack: Pack, onConfirm: () => void) {
 
 export default function SettingsComponent({ api }: Props) {
 	const { jsonStorage: storage, plugin } = api
-	// Decorated by the Themes API plugin; untyped because it is not in the SDK.
+	// added by the themes api plugin, untyped on purpose
 	const themes = (api as any).themes
 	const [sizes, setSizes] = useState<Record<string, number>>({})
 	const [downloading, setDownloading] = useState<Set<string>>(new Set())

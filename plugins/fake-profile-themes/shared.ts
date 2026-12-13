@@ -23,10 +23,7 @@ export function hexToNumber(value: string): number | null {
 	return hex ? Number.parseInt(hex.slice(1), 16) : null
 }
 
-/**
- * Discord's color picker returns a number, but some builds hand back a hex
- * string or an object with a color property. Accept all of them.
- */
+// picker can return number, hex string or object, take all
 export function colorValueToNumber(value: unknown): number | null {
 	if (typeof value === 'number' && Number.isFinite(value)) {
 		return Math.trunc(value) & 0xffffff
@@ -65,9 +62,7 @@ export function decodeColors(
 		}
 	}
 
-	// Bios can contain several hidden codes, for example after updating the
-	// colors without removing the previous one. The newest code is normally
-	// the one closest to the end, so prefer the last match.
+	// bios can hold several codes, the last one usually wins
 	const matches = [...ascii.matchAll(DecodeRegex)]
 	const match = matches[matches.length - 1]
 	if (!match) return null
