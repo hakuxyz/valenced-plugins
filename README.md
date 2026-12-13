@@ -17,7 +17,7 @@
 </div>
 
 > [!IMPORTANT]
-> These plugins require [Valenced](https://github.com/Valenced/valenced) and a recent Discord mobile version. They may break on older versions.
+> These plugins require [Valenced](https://github.com/Valenced/valenced)
 
 ## 📦 Install
 
