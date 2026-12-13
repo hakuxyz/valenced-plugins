@@ -371,7 +371,11 @@
 						.map(([id, plugin]) => {
 							const version =
 								plugin.channels?.latest || Object.keys(plugin.versions || {})[0] || 'n/a'
-							const author = (plugin.author || '').split(' (')[0]
+							// Hides the <Discord ID> and (link) parts of "name <id> (url)".
+							const author = (plugin.author || '')
+								.split(' (')[0]
+								.replace(/<[^>]*>/g, '')
+								.trim()
 							const name = plugin.name || id
 							const source = `${REPO}/tree/main/${sources[id] || ''}`
 							const body = [
