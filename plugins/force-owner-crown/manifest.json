@@ -3,8 +3,8 @@
 	"id": "hakuxyz.force-owner-crown",
 	"name": "Force Owner Crown",
 	"description": "Shows the owner crown next to usernames, even in large servers.",
-	"author": "hakuxyz (https://github.com/hakuxyz \"GitHub\")",
-	"version": "1.0.1",
+	"author": "hakuxyz <288539929670189058> (https://github.com/hakuxyz \"GitHub\")",
+	"version": "1.0.2",
 	"icon": "CrownIcon",
 	"dependencies": {
 		"valenced.api": {

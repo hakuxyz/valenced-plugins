@@ -3,8 +3,8 @@
 	"id": "hakuxyz.shut-up-clyde",
 	"name": "Shut Up Clyde",
 	"description": "Hide Clyde errors and remove Nitro upsell prompts and popups.",
-	"author": "hakuxyz (https://github.com/hakuxyz \"GitHub\")",
-	"version": "1.0.1",
+	"author": "hakuxyz <288539929670189058> (https://github.com/hakuxyz \"GitHub\")",
+	"version": "1.0.2",
 	"icon": "ClydeIcon",
 	"dependencies": {
 		"valenced.api": {
