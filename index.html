@@ -86,6 +86,34 @@
 				border-color: rgba(139, 157, 255, 0.55);
 				box-shadow: 0 0 0 4px rgba(139, 157, 255, 0.1);
 			}
+			.filters {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				margin-top: 14px;
+			}
+			.filter {
+				padding: 8px 14px;
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				background: #0b0b0d;
+				color: var(--muted);
+				font: 12px/1 var(--mono);
+				cursor: pointer;
+				transition:
+					border-color 0.15s,
+					background 0.15s,
+					color 0.15s;
+			}
+			.filter:hover {
+				border-color: var(--line-strong);
+				color: var(--fg);
+			}
+			.filter[aria-pressed="true"] {
+				border-color: rgba(139, 157, 255, 0.55);
+				background: rgba(139, 157, 255, 0.12);
+				color: var(--fg);
+			}
 			.count {
 				margin-top: 18px;
 				color: #65656d;
@@ -243,15 +271,21 @@
 				<input
 					id="search"
 					type="search"
-					placeholder="Search plugins..."
+					placeholder="Search plugins, themes and fonts..."
 					autocomplete="off"
 					spellcheck="false"
-					aria-label="Search plugins"
+					aria-label="Search plugins, themes and fonts"
 				/>
+			</div>
+			<div class="filters" id="filters">
+				<button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
+				<button class="filter" type="button" data-filter="plugin" aria-pressed="false">Plugins</button>
+				<button class="filter" type="button" data-filter="theme" aria-pressed="false">Themes</button>
+				<button class="filter" type="button" data-filter="font" aria-pressed="false">Fonts</button>
 			</div>
 			<div class="count" id="count">Loading...</div>
 			<div class="grid" id="grid"></div>
-			<p class="empty" id="empty" hidden>No plugins match your search.</p>
+			<p class="empty" id="empty" hidden>Nothing matches your search.</p>
 		</main>
 		<footer>
 			<a href="https://github.com/hakuxyz/valenced-plugins">hakuxyz/valenced-plugins</a>
@@ -283,20 +317,38 @@
 			const search = document.getElementById('search')
 			const count = document.getElementById('count')
 			const empty = document.getElementById('empty')
+			const filterButtons = [...document.querySelectorAll('.filter')]
+			const FILTER_LABELS = { all: 'All', plugin: 'Plugins', theme: 'Themes', font: 'Fonts' }
 			let cards = []
+			let filter = 'all'
+
+			// Font packs live in themes/ and end in "-font" or ".fonts"; other themes/ entries are themes.
+			const kindOf = (id, source = '') => {
+				if (!source.startsWith('themes/')) return 'plugin'
+				return /-font$|\.fonts$/.test(id) ? 'font' : 'theme'
+			}
 
 			const updateSearch = () => {
 				const query = search.value.trim().toLowerCase()
 				let shown = 0
 				for (const card of cards) {
-					const match = !query || card.dataset.search.includes(query)
+					const match =
+						(filter === 'all' || card.dataset.kind === filter) &&
+						(!query || card.dataset.search.includes(query))
 					card.hidden = !match
 					if (match) shown++
 				}
-				count.textContent = query
-					? `${shown} of ${cards.length} plugins`
-					: `${cards.length} plugins`
+				count.textContent = `${shown} of ${cards.length} shown`
 				empty.hidden = shown > 0
+			}
+
+			for (const button of filterButtons) {
+				button.addEventListener('click', () => {
+					filter = button.dataset.filter
+					for (const other of filterButtons)
+						other.setAttribute('aria-pressed', String(other === button))
+					updateSearch()
+				})
 			}
 
 			search.addEventListener('input', updateSearch)
@@ -345,7 +397,8 @@
 							const searchText = [name, id, author, plugin.description]
 								.join(' ')
 								.toLowerCase()
-							return `<article class="card" data-search="${escapeHtml(searchText)}">
+							const sourcePath = sources[id] || ''
+							return `<article class="card" data-kind="${kindOf(id, sourcePath)}" data-search="${escapeHtml(searchText)}">
 								<div class="top"><div class="name">${escapeHtml(name)}</div><span class="version">v${escapeHtml(version)}</span></div>
 								<p class="description">${escapeHtml(plugin.description || '')}</p>
 								<div class="meta"><span>${escapeHtml(author)}</span><span>${escapeHtml(id)}</span></div>
@@ -354,6 +407,13 @@
 						})
 						.join('')
 					cards = [...grid.querySelectorAll('.card')]
+					const counts = { all: cards.length }
+					for (const card of cards)
+						counts[card.dataset.kind] = (counts[card.dataset.kind] || 0) + 1
+					for (const button of filterButtons) {
+						const key = button.dataset.filter
+						button.textContent = `${FILTER_LABELS[key]} (${counts[key] || 0})`
+					}
 					updateSearch()
 				})
 				.catch(error => {
