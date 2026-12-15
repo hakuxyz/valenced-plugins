@@ -6,6 +6,12 @@ export type ButtonPosition = 'right' | 'center' | 'left'
 // valid spots, also drops stale stored values
 export const ButtonPositions: ButtonPosition[] = ['right', 'center', 'left']
 
+// above the box, or inside its row
+export type ButtonPlacement = 'above' | 'inline'
+
+// valid placements, also drops stale stored values
+export const ButtonPlacements: ButtonPlacement[] = ['above', 'inline']
+
 export interface Settings {
 	// show the pill at all
 	buttons: boolean
@@ -17,6 +23,8 @@ export interface Settings {
 	pillVisibility: PillVisibility
 	// horizontal pill position
 	position: ButtonPosition
+	// above the box, or inside its row
+	placement: ButtonPlacement
 	// extra px to lift the pill
 	raiseBy: number
 }
@@ -45,5 +53,6 @@ export const DefaultSettings: Settings = {
 	size: 'normal',
 	pillVisibility: 'whenAvailable',
 	position: 'right',
+	placement: 'above',
 	raiseBy: 0,
 }

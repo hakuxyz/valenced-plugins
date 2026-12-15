@@ -1,5 +1,6 @@
 import { Design } from '@valenced/discord/design'
-import { useSyncExternalStore } from 'react'
+import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
+import { Fragment, useSyncExternalStore } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { pillTop } from './shared'
 import {
@@ -7,6 +8,7 @@ import {
 	canUndo,
 	channelFor,
 	currentSettings,
+	getChatInputButton,
 	lastApplied,
 	redo,
 	report,
@@ -17,6 +19,39 @@ import type { ViewStyle } from 'react-native'
 import type { ButtonPosition, ButtonSize } from './shared'
 
 const { Text } = Design
+
+// lookup throws for names discord does not have, so never call it bare
+function iconComponent(...names: [string, ...string[]]) {
+	try {
+		return lookupGeneratedIconComponent(...names)
+	} catch {
+		return undefined
+	}
+}
+
+const UndoIcon = iconComponent('UndoIcon')
+const RedoIcon = iconComponent('RedoIcon') ?? iconComponent('Redo')
+
+// glyph fallback in case discord has no undo/redo icon component
+function glyphIcon(label: string) {
+	return function GlyphIcon({ style }: any) {
+		const color = style?.tintColor ?? style?.color
+		return (
+			<Text
+				variant="text-md/semibold"
+				style={[
+					{ fontSize: 20, lineHeight: 24, textAlign: 'center' },
+					color ? { color } : null,
+				]}
+			>
+				{label}
+			</Text>
+		)
+	}
+}
+
+const UndoGlyphIcon = glyphIcon('↶')
+const RedoGlyphIcon = glyphIcon('↷')
 
 interface Props {
 	channelId: string
@@ -104,7 +139,7 @@ function positionStyle(position: ButtonPosition, metrics: Metrics): ViewStyle {
 // string snapshot, react can compare by value
 function snapshot(channelId: string) {
 	const settings = currentSettings()
-	return `${settings.buttons ? 1 : 0}${settings.gestures ? 1 : 0}${settings.size}${settings.pillVisibility}${settings.position}${settings.raiseBy}${canUndo(channelId) ? 1 : 0}${canRedo(channelId) ? 1 : 0}`
+	return `${settings.buttons ? 1 : 0}${settings.gestures ? 1 : 0}${settings.size}${settings.pillVisibility}${settings.position}${settings.placement}${settings.raiseBy}${getChatInputButton() ? 1 : 0}${canUndo(channelId) ? 1 : 0}${canRedo(channelId) ? 1 : 0}`
 }
 
 function Button({
@@ -176,19 +211,56 @@ export default function TypingHistoryPill({ channelId }: Props) {
 		report(action, channel, ok, ok ? lastApplied() : undefined)
 	}
 
+	const inline = settings.placement === 'inline'
+
+	// native action buttons, so button-menu plugins can gather them
+	// like any other chat bar button. no dependency: without such a
+	// plugin they simply sit in the message box row. no active prop:
+	// undo/redo are momentary actions, and button menus would
+	// otherwise render them as on/off switches.
+	const ActionButton = inline ? getChatInputButton() : undefined
+	if (ActionButton) {
+		return (
+			<Fragment>
+				<ActionButton
+					accessibilityLabel="Undo typing"
+					IconComponent={UndoIcon ?? UndoGlyphIcon}
+					onPress={() => run('undo')}
+				/>
+				<ActionButton
+					accessibilityLabel="Redo typing"
+					IconComponent={RedoIcon ?? RedoGlyphIcon}
+					onPress={() => run('redo')}
+				/>
+			</Fragment>
+		)
+	}
+
 	return (
 		<View
 			style={[
 				styles.pill,
-				positionStyle(settings.position, metrics),
+				// inline sits in the message box row like a regular button
+				inline
+					? styles.inline
+					: [
+							positionStyle(settings.position, metrics),
+							{
+								top: pillTop(
+									metrics.height,
+									metrics.padV,
+									GAP,
+									settings.raiseBy,
+								),
+							},
+						],
 				{
-					top: pillTop(metrics.height, metrics.padV, GAP, settings.raiseBy),
 					borderRadius: metrics.radius,
 					paddingHorizontal: metrics.padH,
 					paddingVertical: metrics.padV,
 				},
 			]}
-			pointerEvents="box-none"
+			pointerEvents={inline ? 'auto' : 'box-none'}
 		>
 			<Button
 				label="↶"
@@ -219,6 +291,10 @@ const styles = StyleSheet.create({
 		backgroundColor: '#2b2d31',
 		borderWidth: StyleSheet.hairlineWidth,
 		borderColor: '#1e1f22',
+	},
+	inline: {
+		position: 'relative',
+		alignSelf: 'center',
 	},
 	button: {
 		alignItems: 'center',

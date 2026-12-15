@@ -1,8 +1,9 @@
+import { getModuleWithImportedPath } from '@valenced/discord/utils/modules/finders'
 import { getModules } from '@valenced/modules/finders'
 import { withName, withProps } from '@valenced/modules/finders/filters'
 import { after, before } from '@valenced/patcher'
 import { findInTree } from '@valenced/utils/tree'
-import { createElement } from 'react'
+import { createElement, isValidElement } from 'react'
 import { TextInput } from 'react-native'
 import { attachGestures, setGestureChannelGetter } from './gestures'
 import TypingHistoryPill from './pill'
@@ -16,6 +17,7 @@ import {
 	record,
 	seed,
 	setApplier,
+	setChatInputButton,
 	setReporter,
 	setSettingsGetter,
 	settingsChanged,
@@ -636,6 +638,43 @@ function diagnose(
 	} catch {}
 }
 
+function hasPressExpression(node: any): boolean {
+	return isValidElement(node) && !!(node.props as any)?.onPressExpression
+}
+
+// child wrapping the send button, same spot other plugins add chat buttons to
+function wrapsRightActions(node: any): boolean {
+	if (!isValidElement(node)) return false
+	const innerChild = (node.props as any)?.children
+	if (hasPressExpression(innerChild)) return true
+	if (!isValidElement(innerChild)) return false
+	const kids = (innerChild.props as any)?.children
+	return Array.isArray(kids)
+		? kids.some(hasPressExpression)
+		: hasPressExpression(kids)
+}
+
+function insertBeforeRightActions(root: any, pill: any): boolean {
+	try {
+		if (!isValidElement(root)) return false
+		const children = (root.props as any)?.children
+		if (children == null) return false
+		const list = Array.isArray(children) ? children : [children]
+		if (list.some((child: any) => child?.type === TypingHistoryPill))
+			return true
+		const at = list.findIndex(wrapsRightActions)
+		if (at !== -1) {
+			const next = [...list]
+			next.splice(at, 0, pill)
+			;(root.props as any).children = next
+			return true
+		}
+		return list.some((child: any) => insertBeforeRightActions(child, pill))
+	} catch {
+		return false
+	}
+}
+
 function decorate(result: any, allowInject: boolean): any {
 	injected = false
 	try {
@@ -764,15 +803,34 @@ function decorate(result: any, allowInject: boolean): any {
 					const rest = list.filter(
 						(child: any) => child?.type !== TypingHistoryPill,
 					)
-					row.props.children = settings.buttons
-						? [
-								...rest,
-								createElement(TypingHistoryPill, {
-									key: PILL_KEY,
-									channelId,
-								}),
-							]
-						: rest
+					if (!settings.buttons) {
+						row.props.children = rest
+					} else {
+						const pill = createElement(TypingHistoryPill, {
+							key: PILL_KEY,
+							channelId,
+						})
+						if (settings.placement === 'inline') {
+							// same spot button-menu plugins collect from: right
+							// before the send button in the right actions
+							if (insertBeforeRightActions(result, pill)) {
+								row.props.children = rest
+							} else {
+								// right after the input, before the trailing buttons
+								const at = rest.findIndex((child: any) => {
+									const found: any[] = []
+									collectInputs(child, found)
+									return found.length > 0
+								})
+								row.props.children =
+									at >= 0
+										? [...rest.slice(0, at + 1), pill, ...rest.slice(at + 1)]
+										: [...rest, pill]
+							}
+						} else {
+							row.props.children = [...rest, pill]
+						}
+					}
 					injected = true
 				} catch {}
 			}
@@ -910,6 +968,19 @@ function bootstrap(cleanup: Cleanup, storage: any) {
 	setGestureChannelGetter(() => latestChannel || channelFor())
 	setApplier(applyText)
 	setReporter(diagnose)
+
+	// optional: native chat bar buttons for inline placement.
+	// not a dependency, the pill is the fallback if this never loads.
+	try {
+		cleanup(
+			getModuleWithImportedPath<any>(
+				'modules/chat_input/native/action_buttons/ChatInputActionButton.tsx',
+				mod => {
+					if (mod?.default) setChatInputButton(mod.default)
+				},
+			),
+		)
+	} catch {}
 
 	cleanup(
 		getModules(
