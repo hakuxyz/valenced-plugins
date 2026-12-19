@@ -31,7 +31,7 @@ Then open the repository in Valenced and install the plugins, themes or fonts yo
 
 ## 📊 Stats
 
-- **13** plugins
+- **14** plugins
 - **6** font packs
 
 ## 📃 Plugins
@@ -45,6 +45,9 @@ Then open the repository in Valenced and install the plugins, themes or fonts yo
 - **FixLinks** -- Rewrite social media links to embed-friendly domains before a message is sent or edited. Supports Twitter, X, TikTok, Bluesky, Instagram, Reddit, Threads, Pixiv and DeviantArt.
   - **Note:** Threads and Pixiv are off by default. Every platform can use a custom replacement domain.
   - [<img alt="view_code" src="https://img.shields.io/badge/view_code-363a4f?style=for-the-badge" />](./plugins/fix-links/)
+- **Font Importer** -- Import fonts from a font URL (.ttf, .otf, .woff, .woff2) or a .json font pack manifest and use them in Themes > Fonts. Long press an imported font to reload or remove it.
+  - **Note:** Imports are unstable and can need an app reload to apply. Failures are listed in the plugin logs.
+  - [<img alt="view_code" src="https://img.shields.io/badge/view_code-363a4f?style=for-the-badge" />](./plugins/font-importer/)
 - **Force Owner Crown** -- Show the owner crown next to usernames, even in large servers where Discord normally hides it. A port of Vencord's ForceOwnerCrown, with the crown drawn locally.
   - [<img alt="view_code" src="https://img.shields.io/badge/view_code-363a4f?style=for-the-badge" />](./plugins/force-owner-crown/)
 - **Hide Blocked Members** -- Hide blocked and optionally ignored users from server and group DM member lists, with member counts adjusted to match.
