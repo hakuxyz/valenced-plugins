@@ -1,0 +1,23 @@
+{
+	"format": 1,
+	"id": "hakuxyz.font-importer",
+	"name": "Font Importer",
+	"description": "Import fonts from font URLs or font pack manifests.",
+	"author": "hakuxyz <288539929670189058> (https://github.com/hakuxyz \"GitHub\")",
+	"icon": "TextIcon",
+	"version": "1.0.13",
+	"dependencies": {
+		"valenced.api": {
+			"version": ">=1 <2"
+		},
+		"discord": {
+			"version": "*"
+		},
+		"valenced.api.themes": {
+			"version": "*"
+		}
+	},
+	"dist": {
+		"script": "index.js"
+	}
+}
