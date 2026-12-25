@@ -23,6 +23,9 @@
         "zustand": "^5.0.15",
       },
     },
+    "themes/atkinson-hyperlegible": {
+      "name": "@hakuxyz/valenced-atkinson-hyperlegible-font",
+    },
     "themes/chilanka": {
       "name": "@hakuxyz/valenced-chilanka-font",
     },
@@ -32,11 +35,26 @@
     "themes/dm-mono": {
       "name": "@hakuxyz/valenced-dm-mono-font",
     },
+    "themes/fira-code": {
+      "name": "@hakuxyz/valenced-fira-code-font",
+    },
     "themes/fonts": {
       "name": "@hakuxyz/valenced-my-diary-font",
     },
     "themes/handwriting": {
       "name": "@hakuxyz/valenced-handwriting-font",
+    },
+    "themes/ibm-plex-mono": {
+      "name": "@hakuxyz/valenced-ibm-plex-mono-font",
+    },
+    "themes/ibm-plex-sans": {
+      "name": "@hakuxyz/valenced-ibm-plex-sans-font",
+    },
+    "themes/inter": {
+      "name": "@hakuxyz/valenced-inter-font",
+    },
+    "themes/jetbrains-mono": {
+      "name": "@hakuxyz/valenced-jetbrains-mono-font",
     },
     "themes/lexend-deca": {
       "name": "@hakuxyz/valenced-lexend-deca-font",
@@ -44,8 +62,20 @@
     "themes/my-cat": {
       "name": "@hakuxyz/valenced-my-cat-font",
     },
+    "themes/patrick-hand": {
+      "name": "@hakuxyz/valenced-patrick-hand-font",
+    },
+    "themes/playfair-display": {
+      "name": "@hakuxyz/valenced-playfair-display-font",
+    },
     "themes/pure-black": {
       "name": "@hakuxyz/valenced-pure-black-theme",
+    },
+    "themes/source-sans-3": {
+      "name": "@hakuxyz/valenced-source-sans-3-font",
+    },
+    "themes/space-grotesk": {
+      "name": "@hakuxyz/valenced-space-grotesk-font",
     },
     "themes/tutou": {
       "name": "@hakuxyz/valenced-tutou-font",
@@ -215,13 +245,25 @@
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.11", "", { "os": "win32", "cpu": "x64" }, "sha512-437Nx3EftvyX0c6HwOPmtehmgjLR5sROsNEilp7sb+6rUmYPTjItsC6AG+Cuhp/xbgi0deMQ9+lyo1CKvxwHJQ=="],
 
+    "@hakuxyz/valenced-atkinson-hyperlegible-font": ["@hakuxyz/valenced-atkinson-hyperlegible-font@workspace:themes/atkinson-hyperlegible"],
+
     "@hakuxyz/valenced-chilanka-font": ["@hakuxyz/valenced-chilanka-font@workspace:themes/chilanka"],
 
     "@hakuxyz/valenced-choco-cooky-font": ["@hakuxyz/valenced-choco-cooky-font@workspace:themes/choco-cooky"],
 
     "@hakuxyz/valenced-dm-mono-font": ["@hakuxyz/valenced-dm-mono-font@workspace:themes/dm-mono"],
 
+    "@hakuxyz/valenced-fira-code-font": ["@hakuxyz/valenced-fira-code-font@workspace:themes/fira-code"],
+
     "@hakuxyz/valenced-handwriting-font": ["@hakuxyz/valenced-handwriting-font@workspace:themes/handwriting"],
+
+    "@hakuxyz/valenced-ibm-plex-mono-font": ["@hakuxyz/valenced-ibm-plex-mono-font@workspace:themes/ibm-plex-mono"],
+
+    "@hakuxyz/valenced-ibm-plex-sans-font": ["@hakuxyz/valenced-ibm-plex-sans-font@workspace:themes/ibm-plex-sans"],
+
+    "@hakuxyz/valenced-inter-font": ["@hakuxyz/valenced-inter-font@workspace:themes/inter"],
+
+    "@hakuxyz/valenced-jetbrains-mono-font": ["@hakuxyz/valenced-jetbrains-mono-font@workspace:themes/jetbrains-mono"],
 
     "@hakuxyz/valenced-lexend-deca-font": ["@hakuxyz/valenced-lexend-deca-font@workspace:themes/lexend-deca"],
 
@@ -229,7 +271,15 @@
 
     "@hakuxyz/valenced-my-diary-font": ["@hakuxyz/valenced-my-diary-font@workspace:themes/fonts"],
 
+    "@hakuxyz/valenced-patrick-hand-font": ["@hakuxyz/valenced-patrick-hand-font@workspace:themes/patrick-hand"],
+
+    "@hakuxyz/valenced-playfair-display-font": ["@hakuxyz/valenced-playfair-display-font@workspace:themes/playfair-display"],
+
     "@hakuxyz/valenced-pure-black-theme": ["@hakuxyz/valenced-pure-black-theme@workspace:themes/pure-black"],
+
+    "@hakuxyz/valenced-source-sans-3-font": ["@hakuxyz/valenced-source-sans-3-font@workspace:themes/source-sans-3"],
+
+    "@hakuxyz/valenced-space-grotesk-font": ["@hakuxyz/valenced-space-grotesk-font@workspace:themes/space-grotesk"],
 
     "@hakuxyz/valenced-tutou-font": ["@hakuxyz/valenced-tutou-font@workspace:themes/tutou"],
 
