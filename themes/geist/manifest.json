@@ -1,0 +1,22 @@
+{
+	"format": 1,
+	"id": "hakuxyz.geist-font",
+	"name": "Geist",
+	"description": "Geist font pack for Valenced. Clean modern UI sans with sharp readability.",
+	"author": "hakuxyz <288539929670189058> (https://github.com/hakuxyz \"GitHub\")",
+	"version": "1.0.0",
+	"dependencies": {
+		"valenced.api": {
+			"version": ">=1 <2"
+		},
+		"discord": {
+			"version": "*"
+		},
+		"valenced.api.themes": {
+			"version": "*"
+		}
+	},
+	"dist": {
+		"script": "index.js"
+	}
+}

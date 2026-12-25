@@ -26,6 +26,9 @@
     "themes/atkinson-hyperlegible": {
       "name": "@hakuxyz/valenced-atkinson-hyperlegible-font",
     },
+    "themes/caveat": {
+      "name": "@hakuxyz/valenced-caveat-font",
+    },
     "themes/chilanka": {
       "name": "@hakuxyz/valenced-chilanka-font",
     },
@@ -35,11 +38,17 @@
     "themes/dm-mono": {
       "name": "@hakuxyz/valenced-dm-mono-font",
     },
+    "themes/dm-sans": {
+      "name": "@hakuxyz/valenced-dm-sans-font",
+    },
     "themes/fira-code": {
       "name": "@hakuxyz/valenced-fira-code-font",
     },
     "themes/fonts": {
       "name": "@hakuxyz/valenced-my-diary-font",
+    },
+    "themes/geist": {
+      "name": "@hakuxyz/valenced-geist-font",
     },
     "themes/handwriting": {
       "name": "@hakuxyz/valenced-handwriting-font",
@@ -50,6 +59,9 @@
     "themes/ibm-plex-sans": {
       "name": "@hakuxyz/valenced-ibm-plex-sans-font",
     },
+    "themes/inconsolata": {
+      "name": "@hakuxyz/valenced-inconsolata-font",
+    },
     "themes/inter": {
       "name": "@hakuxyz/valenced-inter-font",
     },
@@ -59,8 +71,14 @@
     "themes/lexend-deca": {
       "name": "@hakuxyz/valenced-lexend-deca-font",
     },
+    "themes/lora": {
+      "name": "@hakuxyz/valenced-lora-font",
+    },
     "themes/my-cat": {
       "name": "@hakuxyz/valenced-my-cat-font",
+    },
+    "themes/nunito-sans": {
+      "name": "@hakuxyz/valenced-nunito-sans-font",
     },
     "themes/patrick-hand": {
       "name": "@hakuxyz/valenced-patrick-hand-font",
@@ -70,6 +88,15 @@
     },
     "themes/pure-black": {
       "name": "@hakuxyz/valenced-pure-black-theme",
+    },
+    "themes/roboto-mono": {
+      "name": "@hakuxyz/valenced-roboto-mono-font",
+    },
+    "themes/rubik": {
+      "name": "@hakuxyz/valenced-rubik-font",
+    },
+    "themes/source-code-pro": {
+      "name": "@hakuxyz/valenced-source-code-pro-font",
     },
     "themes/source-sans-3": {
       "name": "@hakuxyz/valenced-source-sans-3-font",
@@ -82,6 +109,9 @@
     },
     "themes/vcr-osd-mono": {
       "name": "@hakuxyz/valenced-vcr-osd-mono-font",
+    },
+    "themes/work-sans": {
+      "name": "@hakuxyz/valenced-work-sans-font",
     },
   },
   "trustedDependencies": [
@@ -247,13 +277,19 @@
 
     "@hakuxyz/valenced-atkinson-hyperlegible-font": ["@hakuxyz/valenced-atkinson-hyperlegible-font@workspace:themes/atkinson-hyperlegible"],
 
+    "@hakuxyz/valenced-caveat-font": ["@hakuxyz/valenced-caveat-font@workspace:themes/caveat"],
+
     "@hakuxyz/valenced-chilanka-font": ["@hakuxyz/valenced-chilanka-font@workspace:themes/chilanka"],
 
     "@hakuxyz/valenced-choco-cooky-font": ["@hakuxyz/valenced-choco-cooky-font@workspace:themes/choco-cooky"],
 
     "@hakuxyz/valenced-dm-mono-font": ["@hakuxyz/valenced-dm-mono-font@workspace:themes/dm-mono"],
 
+    "@hakuxyz/valenced-dm-sans-font": ["@hakuxyz/valenced-dm-sans-font@workspace:themes/dm-sans"],
+
     "@hakuxyz/valenced-fira-code-font": ["@hakuxyz/valenced-fira-code-font@workspace:themes/fira-code"],
+
+    "@hakuxyz/valenced-geist-font": ["@hakuxyz/valenced-geist-font@workspace:themes/geist"],
 
     "@hakuxyz/valenced-handwriting-font": ["@hakuxyz/valenced-handwriting-font@workspace:themes/handwriting"],
 
@@ -261,21 +297,33 @@
 
     "@hakuxyz/valenced-ibm-plex-sans-font": ["@hakuxyz/valenced-ibm-plex-sans-font@workspace:themes/ibm-plex-sans"],
 
+    "@hakuxyz/valenced-inconsolata-font": ["@hakuxyz/valenced-inconsolata-font@workspace:themes/inconsolata"],
+
     "@hakuxyz/valenced-inter-font": ["@hakuxyz/valenced-inter-font@workspace:themes/inter"],
 
     "@hakuxyz/valenced-jetbrains-mono-font": ["@hakuxyz/valenced-jetbrains-mono-font@workspace:themes/jetbrains-mono"],
 
     "@hakuxyz/valenced-lexend-deca-font": ["@hakuxyz/valenced-lexend-deca-font@workspace:themes/lexend-deca"],
 
+    "@hakuxyz/valenced-lora-font": ["@hakuxyz/valenced-lora-font@workspace:themes/lora"],
+
     "@hakuxyz/valenced-my-cat-font": ["@hakuxyz/valenced-my-cat-font@workspace:themes/my-cat"],
 
     "@hakuxyz/valenced-my-diary-font": ["@hakuxyz/valenced-my-diary-font@workspace:themes/fonts"],
+
+    "@hakuxyz/valenced-nunito-sans-font": ["@hakuxyz/valenced-nunito-sans-font@workspace:themes/nunito-sans"],
 
     "@hakuxyz/valenced-patrick-hand-font": ["@hakuxyz/valenced-patrick-hand-font@workspace:themes/patrick-hand"],
 
     "@hakuxyz/valenced-playfair-display-font": ["@hakuxyz/valenced-playfair-display-font@workspace:themes/playfair-display"],
 
     "@hakuxyz/valenced-pure-black-theme": ["@hakuxyz/valenced-pure-black-theme@workspace:themes/pure-black"],
+
+    "@hakuxyz/valenced-roboto-mono-font": ["@hakuxyz/valenced-roboto-mono-font@workspace:themes/roboto-mono"],
+
+    "@hakuxyz/valenced-rubik-font": ["@hakuxyz/valenced-rubik-font@workspace:themes/rubik"],
+
+    "@hakuxyz/valenced-source-code-pro-font": ["@hakuxyz/valenced-source-code-pro-font@workspace:themes/source-code-pro"],
 
     "@hakuxyz/valenced-source-sans-3-font": ["@hakuxyz/valenced-source-sans-3-font@workspace:themes/source-sans-3"],
 
@@ -284,6 +332,8 @@
     "@hakuxyz/valenced-tutou-font": ["@hakuxyz/valenced-tutou-font@workspace:themes/tutou"],
 
     "@hakuxyz/valenced-vcr-osd-mono-font": ["@hakuxyz/valenced-vcr-osd-mono-font@workspace:themes/vcr-osd-mono"],
+
+    "@hakuxyz/valenced-work-sans-font": ["@hakuxyz/valenced-work-sans-font@workspace:themes/work-sans"],
 
     "@jest/create-cache-key-function": ["@jest/create-cache-key-function@29.7.0", "", { "dependencies": { "@jest/types": "^29.6.3" } }, "sha512-4QqS3LY5PBmTRHj9sAg1HLoPzqAI0uOX6wI/TRqHIcOxlFidy6YEmCQJk6FSZjNLGCeubDMfmkWL+qaLKhSGQA=="],
 

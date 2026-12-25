@@ -1,0 +1,22 @@
+{
+	"format": 1,
+	"id": "hakuxyz.rubik-font",
+	"name": "Rubik",
+	"description": "Rubik font pack for Valenced. Slightly rounded sans, solid and readable.",
+	"author": "hakuxyz <288539929670189058> (https://github.com/hakuxyz \"GitHub\")",
+	"version": "1.0.0",
+	"dependencies": {
+		"valenced.api": {
+			"version": ">=1 <2"
+		},
+		"discord": {
+			"version": "*"
+		},
+		"valenced.api.themes": {
+			"version": "*"
+		}
+	},
+	"dist": {
+		"script": "index.js"
+	}
+}
