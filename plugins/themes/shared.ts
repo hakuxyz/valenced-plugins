@@ -58,6 +58,11 @@ export const CATEGORIES: Category[] = [
 		packs: [{ id: 'openmoji', name: 'OpenMoji' }],
 	},
 	{
+		id: 'twemoji',
+		name: 'Twemoji',
+		packs: [{ id: 'twemoji', name: 'Twemoji' }],
+	},
+	{
 		id: 'tossface',
 		name: 'Toss Face',
 		packs: [{ id: 'tossface', name: 'Toss Face' }],
