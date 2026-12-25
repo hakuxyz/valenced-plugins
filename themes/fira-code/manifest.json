@@ -1,0 +1,22 @@
+{
+	"format": 1,
+	"id": "hakuxyz.fira-code-font",
+	"name": "Fira Code",
+	"description": "Fira Code font pack for Valenced. Readable mono with programming ligatures.",
+	"author": "hakuxyz <288539929670189058> (https://github.com/hakuxyz \"GitHub\")",
+	"version": "1.0.0",
+	"dependencies": {
+		"valenced.api": {
+			"version": ">=1 <2"
+		},
+		"discord": {
+			"version": "*"
+		},
+		"valenced.api.themes": {
+			"version": "*"
+		}
+	},
+	"dist": {
+		"script": "index.js"
+	}
+}
